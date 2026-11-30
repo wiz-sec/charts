@@ -1,4 +1,7 @@
 {{- if eq (include "wiz-admission-controller.isEnforcerEnabled" . | trim | lower) "true" }}
+{{- $artifactoryEnabled := include "wiz-admission-controller.imageRegistryClient.artifactoryEnabled" . }}
+{{- $artifactory := .Values.imageRegistryClient.artifactory }}
+{{- $artifactoryTokenDir := "/var/run/secrets/wiz.io/artifactory" }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -155,6 +158,18 @@ spec:
             value: {{ .Values.imageRegistryClient.ignoreMissingSecretError | quote }}
           - name: WIZ_REGISTRY_IMAGE_PULL_SECRET_RELOAD_INTERVAL
             value: {{ .Values.imageRegistryClient.cacheImagePullSecretsInterval | quote }}
+          {{- if $artifactoryEnabled }}
+          - name: WIZ_REGISTRY_ARTIFACTORY_URL
+            value: {{ $artifactory.url | quote }}
+          - name: WIZ_REGISTRY_ARTIFACTORY_OIDC_PROVIDER_NAME
+            value: {{ $artifactory.oidcProviderName | quote }}
+          - name: WIZ_REGISTRY_ARTIFACTORY_TOKEN_FILE
+            value: "{{ $artifactoryTokenDir }}/token"
+          {{- with $artifactory.additionalHosts }}
+          - name: WIZ_REGISTRY_ARTIFACTORY_ADDITIONAL_HOST
+            value: {{ join "," . | quote }}
+          {{- end }}
+          {{- end }}
           {{- if .Values.opaWebhook.detailedErrorMessages.enabled }}
           - name: WIZ_MISCONFIGURATION_DETAILED_ERROR_MESSAGES_ENABLED
             value: "true"
@@ -181,6 +196,11 @@ spec:
           - mountPath: /var/server-certs
             name: server-certs
             readOnly: true
+          {{- if $artifactoryEnabled }}
+          - mountPath: {{ $artifactoryTokenDir }}
+            name: artifactory-token
+            readOnly: true
+          {{- end }}
           {{- with .Values.customVolumeMounts }}
             {{- toYaml . | nindent 10 }}
           {{- end }}
@@ -195,6 +215,15 @@ spec:
           secret:
             defaultMode: 444
             secretName: {{ include "wiz-admission-controller.secretServerCert" . | trim }}
+        {{- if $artifactoryEnabled }}
+        - name: artifactory-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: {{ $artifactory.audience | quote }}
+                  expirationSeconds: {{ $artifactory.tokenExpirationSeconds }}
+                  path: token
+        {{- end }}
         {{- with .Values.customVolumes }}
           {{- toYaml . | nindent 8 }}
         {{- end }}

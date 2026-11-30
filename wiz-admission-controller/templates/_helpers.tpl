@@ -309,6 +309,16 @@ the suffix so it always survives truncation.
 {{- end }}
 {{- end }}
 
+{{- define "wiz-admission-controller.imageRegistryClient.artifactoryEnabled" -}}
+{{- if has "artifactory" .Values.imageRegistryClient.credentialHelpers -}}
+true
+{{- end -}}
+{{- end }}
+
+{{- define "wiz-admission-controller.imageRegistryClient.artifactoryHostname" -}}
+{{- regexReplaceAll "^[a-zA-Z]+://" . "" | splitList "/" | first | splitList ":" | first | lower | trimSuffix "." -}}
+{{- end }}
+
 {{- define "wiz-admission-controller.imageRegistryClient.credentialHelpersSecrets" -}}
 {{- if .Values.imageRegistryClient.credentialHelpers }}
 {{- range .Values.imageRegistryClient.credentialHelpers }}

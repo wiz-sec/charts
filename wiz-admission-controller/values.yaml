@@ -586,8 +586,25 @@ imageRegistryClient:
   pullSecrets: []
   # Namespace of the pull secrets.
   secretsNamespace: "default"
-  # List of credential helpers to use, Can be one of amazon, azure, google, github.
+  # List of credential helpers to use. Can be any of: default, amazon, azure, google, github, artifactory.
   credentialHelpers: []
+  # Settings of the artifactory credential helper, required when credentialHelpers includes artifactory.
+  # The admission controller exchanges its service account token for a short-lived Artifactory access token, no pull secret needed.
+  # JFrog must be able to reach the cluster's service account issuer (its discovery document and keys): EKS and GKE publish it,
+  # and AKS needs the OIDC issuer feature turned on.
+  artifactory:
+    # Your JFrog platform URL, e.g. mycompany.jfrog.io or https://artifactory.mycompany.com (required).
+    # Images on its host (any port) get the token, plus its repo hosts: mycompany-<repo>.jfrog.io on JFrog Cloud,
+    # <repo>.<url host> when self-hosted.
+    url: ""
+    # Name of the OIDC integration in JFrog that trusts the admission controller (required).
+    oidcProviderName: ""
+    # Other Docker hosts of the same Artifactory and their subdomains, e.g. a custom domain like docker.mycompany.com.
+    additionalHosts: []
+    # Must match the audience of the JFrog OIDC integration.
+    audience: "wiz-admission-controller"
+    # Lifetime of the mounted service account token, refreshed by the kubelet (minimum 600).
+    tokenExpirationSeconds: 3600
   # The interval of the background reloader cache for image pull secrets. The cache is used to avoid querying the cluster for the same image pull secrets multiple times.
   cacheImagePullSecretsInterval: 5m
   # Ignore missing secret error on startup, the admission controller will continue to run without the secret value and tries to fetch the secret every cacheImagePullSecretsInterval.

@@ -16,3 +16,22 @@
 {{- end }}
 {{- end }}
 {{- end }}
+{{- if include "wiz-admission-controller.imageRegistryClient.artifactoryEnabled" . }}
+{{- if not .Values.imageRegistryClient.artifactory.url }}
+{{- fail "ERROR: imageRegistryClient.artifactory.url is required when imageRegistryClient.credentialHelpers includes artifactory." }}
+{{- end }}
+{{- if eq (include "wiz-admission-controller.imageRegistryClient.artifactoryHostname" .Values.imageRegistryClient.artifactory.url) "jfrog.io" }}
+{{- fail "ERROR: imageRegistryClient.artifactory.url must be your JFrog server, e.g. mycompany.jfrog.io, not jfrog.io." }}
+{{- end }}
+{{- range .Values.imageRegistryClient.artifactory.additionalHosts }}
+{{- if eq (include "wiz-admission-controller.imageRegistryClient.artifactoryHostname" .) "jfrog.io" }}
+{{- fail "ERROR: imageRegistryClient.artifactory.additionalHosts must list your own hosts, e.g. docker.mycompany.com, not jfrog.io." }}
+{{- end }}
+{{- end }}
+{{- if not .Values.imageRegistryClient.artifactory.oidcProviderName }}
+{{- fail "ERROR: imageRegistryClient.artifactory.oidcProviderName is required when imageRegistryClient.credentialHelpers includes artifactory." }}
+{{- end }}
+{{- if lt (int .Values.imageRegistryClient.artifactory.tokenExpirationSeconds) 600 }}
+{{- fail "ERROR: imageRegistryClient.artifactory.tokenExpirationSeconds must be at least 600 (Kubernetes minimum for projected service account tokens)." }}
+{{- end }}
+{{- end }}
