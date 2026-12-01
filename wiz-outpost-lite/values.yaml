@@ -55,6 +55,14 @@ tolerations: []
 
 affinity: {}
 
+# Extra environment variables for the runner container, merged with runners.<name>.extraEnv.
+# For example, OUTPOST_LITE_BROKER_METRICS_INTERVAL sets how often each runner pod refreshes the
+# queue_items_pending metric (Go duration such as "30s" or "1m", clamped to 30s-10m, default 10m).
+# Lower it when scaling on that metric through keda.prometheus.query:
+#   runners:
+#     container-registry:
+#       extraEnv:
+#         OUTPOST_LITE_BROKER_METRICS_INTERVAL: "1m"
 extraEnv: {}
 extraEnvConfigMap: ""
 
