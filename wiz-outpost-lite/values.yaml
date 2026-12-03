@@ -222,6 +222,7 @@ keda:
   cooldownPeriod: 120
   minReplicaCount: 1
   maxReplicaCount: 20
+  advanced: {} # Optional: KEDA ScaledObject spec.advanced (e.g. horizontalPodAutoscalerConfig.behavior for scaleUp/scaleDown). Override per runner via runners.<name>.keda.advanced
   prometheus:
     deploy: false
     port: 9090
