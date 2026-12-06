@@ -21,8 +21,15 @@ metadata:
   labels:
     {{- include "wiz-kubernetes-connector.labels" . | nindent 4 }}
   annotations:
+    {{- if eq (include "wiz-kubernetes-connector.createJobMode" .) "helmHook" }}
     "helm.sh/hook": pre-install,pre-upgrade
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded 
+    {{- else }}
+    {{- /* Sync, not PreSync: a PreSync hook runs before the objects it needs exist. Re-running it on every sync leaves an up-to-date connector alone. */}}
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "-1"
+    {{- end }}
     rollme.wizApiTokenHash: {{ include "wiz-kubernetes-connector.wizApiTokenHash" . }}
     rollme.proxyHash: {{ include "wiz-kubernetes-connector.proxyHash" . }}
     rollme.brokerHash: {{ include "wiz-kubernetes-connector.brokerHash" . }}

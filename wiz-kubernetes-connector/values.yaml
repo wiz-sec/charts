@@ -17,7 +17,8 @@ clusterReader:
   installRbac: true
   serviceAccount:
     create: true
-    # Annotations to add to the service account
+    # Annotations to add to the service account. In helmHook mode (see autoCreateConnector.createJobMode) they're
+    # applied only when the service account is created.
     annotations: {}
     # The name of the service account to use.
     name: "wiz-cluster-reader"
@@ -26,7 +27,8 @@ clusterReader:
         resources: ["*"]
         verbs: ["get", "list", "watch"]
   secret:
-    # Annotations to add to the secret
+    # Annotations to add to the secret. In helmHook mode (see autoCreateConnector.createJobMode) they're applied only
+    # when the secret is created.
     annotations: {}
 
 refreshToken:
@@ -79,6 +81,16 @@ autoCreateConnector:
   deleteJobAnnotations: {}
   roleAnnotations: {}
   roleBindingAnnotations: {}
+
+  # How the create-connector Job and the objects it needs are deployed. In every mode the installation stops when the
+  # connector can't be created.
+  # - auto (default): helmHook with the Helm CLI, job with Argo CD, Kustomize or `helm template`.
+  # - helmHook: pre-install/pre-upgrade Helm hooks; a failure fails `helm install` / `helm upgrade`.
+  # - job: the objects the Job needs are regular resources in Argo CD sync-wave -1, and the Job is an Argo CD Sync hook
+  #   in the same wave, before the rest of the release. It runs on every sync; Wiz leaves an up-to-date connector
+  #   alone. Not for releases first installed by the Helm CLI in helmHook mode: Helm refuses to adopt the objects its
+  #   hooks created.
+  createJobMode: auto
 
   # Toggle the TTL (Time to Live) mechanism for automatic cleanup of finished Jobs.
   # Set to `true` to enable Kubernetes to automatically delete Jobs after they complete or fail, based on the `ttlSecondsAfterFinished` field.
@@ -381,6 +393,11 @@ global:
   useHATunnel: true
 
   awsPrivateLink:
+    enabled: false
+
+  # Offer post-quantum (hybrid ML-KEM) key exchange on TLS connections to Wiz by setting GODEBUG=tlsmlkem=1.
+  # Off by default because some firewalls and proxies drop or reset the larger TLS ClientHello it produces.
+  postQuantumTls:
     enabled: false
 
   wiz-kubernetes-connector:

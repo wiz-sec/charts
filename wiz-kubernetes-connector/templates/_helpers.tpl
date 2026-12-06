@@ -282,6 +282,10 @@ false
 - name: LOG_LEVEL
   value: {{ .Values.global.logLevel }}
 {{- end }}
+{{- if .Values.global.postQuantumTls.enabled }}
+- name: GODEBUG
+  value: tlsmlkem=1
+{{- end }}
 {{- with .Values.global.podCustomEnvironmentVariables }}
 {{ toYaml . }}
 {{- end }}
@@ -313,3 +317,25 @@ false
   value: "1"
 {{- end }}
 {{- end }}
+
+{{/*
+How the create-connector Job and the objects it needs are deployed:
+- helmHook (Helm CLI): pre-install/pre-upgrade hooks, as before. They can't be post-install hooks: with `--wait`, Helm runs
+  those only after every resource is Ready, and the broker isn't Ready before the Job writes its connector ID.
+- job (Argo CD, Kustomize, `helm template`): the objects are regular resources in sync-wave -1 and the Job an Argo CD Sync
+  hook. Argo CD runs pre-install hooks on every sync, and re-creating the objects revokes the cluster-reader token.
+auto picks helmHook when `lookup` reaches the cluster, which only the Helm CLI does. It lists Secrets in the release
+namespace because every Helm user may (Helm stores its releases there), even before `--create-namespace` creates it; a
+lookup the installer isn't allowed to make fails the whole render.
+*/}}
+{{- define "wiz-kubernetes-connector.createJobMode" -}}
+{{- $mode := .Values.autoCreateConnector.createJobMode | default "auto" -}}
+{{- if not (has $mode (list "auto" "helmHook" "job")) -}}
+{{- fail (printf "autoCreateConnector.createJobMode must be one of auto, helmHook or job, got %q" $mode) -}}
+{{- end -}}
+{{- if eq $mode "auto" -}}
+{{- ternary "helmHook" "job" (not (empty (lookup "v1" "Secret" .Release.Namespace ""))) -}}
+{{- else -}}
+{{- $mode -}}
+{{- end -}}
+{{- end -}}

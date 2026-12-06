@@ -179,6 +179,10 @@ spec:
           - name: CLIENT_KEY_PATH
             value: {{ printf "%s/%s" $mtlsPath $clientPrivateKeyFileName }}
           {{- end }}
+          {{- if .Values.global.postQuantumTls.enabled }}
+          - name: GODEBUG
+            value: tlsmlkem=1
+          {{- end }}
           {{- with .Values.global.podCustomEnvironmentVariables }}
             {{- toYaml . | nindent 10 }}
           {{- end }}

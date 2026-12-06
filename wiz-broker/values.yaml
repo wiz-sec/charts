@@ -315,6 +315,11 @@ global:
   awsPrivateLink:
     enabled: false
 
+  # Offer post-quantum (hybrid ML-KEM) key exchange on TLS connections to Wiz by setting GODEBUG=tlsmlkem=1.
+  # Off by default because some firewalls and proxies drop or reset the larger TLS ClientHello it produces.
+  postQuantumTls:
+    enabled: false
+
   wiz-kubernetes-connector:
     resources: {}
 # We usually recommend not to specify default resources and to leave this as a conscious

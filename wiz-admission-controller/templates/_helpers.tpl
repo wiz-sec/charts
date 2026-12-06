@@ -571,6 +571,10 @@ false
 - name: LOG_LEVEL
   value: {{ .Values.logLevel }}
 {{- end }}
+{{- if .Values.global.postQuantumTls.enabled }}
+- name: GODEBUG
+  value: tlsmlkem=1
+{{- end }}
 {{- with .Values.podCustomEnvironmentVariables }}
 {{ toYaml . }}
 {{- end }}
