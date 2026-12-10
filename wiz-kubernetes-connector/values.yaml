@@ -85,11 +85,19 @@ autoCreateConnector:
   # How the create-connector Job and the objects it needs are deployed. In every mode the installation stops when the
   # connector can't be created.
   # - auto (default): helmHook with the Helm CLI, job with Argo CD, Kustomize or `helm template`.
+  #   If you set any of the Argo CD annotations argocd.argoproj.io/hook, argocd.argoproj.io/hook-delete-policy or
+  #   argocd.argoproj.io/sync-wave in any of these values, auto always picks helmHook, and the chart behaves exactly
+  #   like the 4.x charts did (values written for 4.x set them to order the hooks; job mode writes them itself):
+  #     autoCreateConnector.createJobAnnotations, autoCreateConnector.serviceAccount.annotations,
+  #     autoCreateConnector.roleAnnotations, autoCreateConnector.roleBindingAnnotations, wizConnector.annotations,
+  #     httpProxyConfiguration.annotations, wizApiToken.secret.annotations, clusterReader.serviceAccount.annotations,
+  #     clusterReader.secret.annotations
+  #   Remove those annotations to get job mode.
   # - helmHook: pre-install/pre-upgrade Helm hooks; a failure fails `helm install` / `helm upgrade`.
   # - job: the objects the Job needs are regular resources in Argo CD sync-wave -1, and the Job is an Argo CD Sync hook
   #   in the same wave, before the rest of the release. It runs on every sync; Wiz leaves an up-to-date connector
   #   alone. Not for releases first installed by the Helm CLI in helmHook mode: Helm refuses to adopt the objects its
-  #   hooks created.
+  #   hooks created. Fails if any of the values above sets one of those Argo CD annotations.
   createJobMode: auto
 
   # Toggle the TTL (Time to Live) mechanism for automatic cleanup of finished Jobs.
