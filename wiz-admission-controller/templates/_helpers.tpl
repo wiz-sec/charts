@@ -309,6 +309,16 @@ the suffix so it always survives truncation.
 {{- end }}
 {{- end }}
 
+{{- define "wiz-admission-controller.imageRegistryClient.artifactoryEnabled" -}}
+{{- if has "artifactory" .Values.imageRegistryClient.credentialHelpers -}}
+true
+{{- end -}}
+{{- end }}
+
+{{- define "wiz-admission-controller.imageRegistryClient.artifactoryHostname" -}}
+{{- regexReplaceAll "^[a-zA-Z]+://" . "" | splitList "/" | first | splitList ":" | first | lower | trimSuffix "." -}}
+{{- end }}
+
 {{- define "wiz-admission-controller.imageRegistryClient.credentialHelpersSecrets" -}}
 {{- if .Values.imageRegistryClient.credentialHelpers }}
 {{- range .Values.imageRegistryClient.credentialHelpers }}
@@ -560,6 +570,10 @@ false
 {{- if .Values.logLevel }}
 - name: LOG_LEVEL
   value: {{ .Values.logLevel }}
+{{- end }}
+{{- if .Values.global.postQuantumTls.enabled }}
+- name: GODEBUG
+  value: tlsmlkem=1
 {{- end }}
 {{- with .Values.podCustomEnvironmentVariables }}
 {{ toYaml . }}

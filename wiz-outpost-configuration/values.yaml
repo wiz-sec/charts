@@ -29,6 +29,8 @@ controlPlaneTLS:
   caConfigMapName: wiz-control-plane-ca
   # Shared client certificate for mTLS authentication
   clientSecretName: wiz-control-plane-client-cert
+postQuantumTls:
+  enabled: false
 httpProxyConfiguration:
   enabled: false
   name: wiz-http-proxy-configuration

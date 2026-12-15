@@ -162,6 +162,10 @@ spec:
                 optional: true
           - name: SSL_CERT_DIR
             value: "/usr/local/share/ca-certificates/:/certificates/"
+          {{- if .Values.postQuantumTls.enabled }}
+          - name: GODEBUG
+            value: tlsmlkem=1
+          {{- end }}
           volumeMounts:
           {{- if not .Values.outpostId }}
           - name: secrets

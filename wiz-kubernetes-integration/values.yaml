@@ -73,6 +73,11 @@ global:
   customVolumes: [] # Additional volumes to add to the components Pods
   customVolumeMounts: [] # Additional volume mounts to add to the components Pods
 
+  # Offer post-quantum (hybrid ML-KEM) key exchange on TLS connections to Wiz by setting GODEBUG=tlsmlkem=1.
+  # Off by default because some firewalls and proxies drop or reset the larger TLS ClientHello it produces.
+  postQuantumTls:
+    enabled: false
+
   nodeSelector: {} # custom assignment to nodes
   tolerations: [] # custom tolerations
   clusterExternalId: "" # Required for OKE clusters - specify the cluster's OCID
