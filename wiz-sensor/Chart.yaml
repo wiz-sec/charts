@@ -3,8 +3,8 @@ name: wiz-sensor
 description: Wiz Sensor helm chart
 type: application
 home: https://www.wiz.io/
-version: 1.0.13736
-appVersion: 1.0.13286
+version: 1.0.13752
+appVersion: 1.0.13751
 annotations:
-  diskScanAppVersion: 1.1.71
+  diskScanAppVersion: 1.1.72
   windowsAppVersion: 1.0.13712
