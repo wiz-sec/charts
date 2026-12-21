@@ -1,3 +1,4 @@
+{{- $clusterToken := and (eq .Values.storageService "wiz") .Values.wiz.outpostId .Values.clusterToken.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -121,6 +122,16 @@ spec:
               secretKeyRef:
                 name: {{ .Values.wiz.secretName }}
                 key: clientSecret
+          {{- if $clusterToken }}
+          - name: WIZ_CLUSTER_TOKEN_FILE
+            value: /var/run/secrets/wiz.io/cluster-token/token
+          - name: WIZ_TENANT_ID
+            value: {{ required "clusterToken.tenantId is required" .Values.clusterToken.tenantId | quote }}
+          {{- if .Values.clusterToken.region }}
+          - name: WIZ_CLUSTER_REGION
+            value: {{ .Values.clusterToken.region | quote }}
+          {{- end }}
+          {{- end }}
           {{- else }}
           {{- if .Values.wiz.serviceType}}
           - name: WIZ_SERVICE_TYPE
@@ -227,6 +238,11 @@ spec:
             - mountPath: /usr/local/share/ca-certificates/
               name: ca-certificate
               readOnly: true
+            {{- if $clusterToken }}
+            - mountPath: /var/run/secrets/wiz.io/cluster-token
+              name: wiz-cluster-token
+              readOnly: true
+            {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -282,4 +298,13 @@ spec:
                 path: oidc-token
                 expirationSeconds: 7200    # The validity period of the OIDC token in seconds.
                 audience: "sts.aliyuncs.com"
+        {{- end }}
+        {{- if $clusterToken }}
+        - name: wiz-cluster-token
+          projected:
+            sources:
+            - serviceAccountToken:
+                path: token
+                expirationSeconds: 600
+                audience: wiz-outpost-management
         {{- end }}

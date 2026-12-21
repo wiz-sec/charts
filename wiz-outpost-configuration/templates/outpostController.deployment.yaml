@@ -51,6 +51,16 @@ spec:
             secretKeyRef:
               name: {{ .Values.agentCredsSecretName }}
               key: clientSecret
+        {{- if .Values.clusterToken.enabled }}
+        - name: WIZ_CLUSTER_TOKEN_FILE
+          value: /var/run/secrets/wiz.io/cluster-token/token
+        - name: WIZ_TENANT_ID
+          value: {{ required "clusterToken.tenantId is required" .Values.clusterToken.tenantId | quote }}
+        {{- if .Values.clusterRegion }}
+        - name: WIZ_CLUSTER_REGION
+          value: {{ .Values.clusterRegion | quote }}
+        {{- end }}
+        {{- end }}
         - name: http_proxy
           valueFrom:
             secretKeyRef:
@@ -97,6 +107,11 @@ spec:
           - mountPath: /usr/local/share/ca-certificates/
             name: ca-certificate
             readOnly: true
+          {{- if .Values.clusterToken.enabled }}
+          - mountPath: /var/run/secrets/wiz.io/cluster-token
+            name: wiz-cluster-token
+            readOnly: true
+          {{- end }}
         ports:
         - name: http
           containerPort: 8080
@@ -115,6 +130,15 @@ spec:
               - key: caCertificate
                 path: root.crt
             optional: true
+        {{- if .Values.clusterToken.enabled }}
+        - name: wiz-cluster-token
+          projected:
+            sources:
+            - serviceAccountToken:
+                path: token
+                expirationSeconds: 600
+                audience: wiz-outpost-management
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

@@ -118,6 +118,16 @@ spec:
               secretKeyRef:
                 name: {{ .Values.agentCredsSecretName }}
                 key: clientSecret
+          {{- if .Values.clusterToken.enabled }}
+          - name: WIZ_CLUSTER_TOKEN_FILE
+            value: /var/run/secrets/wiz.io/cluster-token/token
+          - name: WIZ_TENANT_ID
+            value: {{ required "clusterToken.tenantId is required" .Values.clusterToken.tenantId | quote }}
+          {{- if .Values.clusterRegion }}
+          - name: WIZ_CLUSTER_REGION
+            value: {{ .Values.clusterRegion | quote }}
+          {{- end }}
+          {{- end }}
           - name: WIZ_DATA_CENTER
             value: {{ .Values.networkAnalyzer.dataCenter | quote }}
           {{- with .Values.networkAnalyzer.logsIngestionEndpoint }}
@@ -178,6 +188,11 @@ spec:
           - mountPath: /registry-endpoints
             name: registry-endpoints
             readOnly: true
+          {{- if .Values.clusterToken.enabled }}
+          - mountPath: /var/run/secrets/wiz.io/cluster-token
+            name: wiz-cluster-token
+            readOnly: true
+          {{- end }}
           resources:
             {{- toYaml .Values.networkAnalyzer.resources | nindent 12 }}
       volumes:
@@ -204,6 +219,15 @@ spec:
           name: {{ .Values.networkAnalyzer.name }}-registry-endpoints
           optional: true
           defaultMode: 0744
+      {{- if .Values.clusterToken.enabled }}
+      - name: wiz-cluster-token
+        projected:
+          sources:
+          - serviceAccountToken:
+              path: token
+              expirationSeconds: 600
+              audience: wiz-outpost-management
+      {{- end }}
       {{- with .Values.affinity }}
       affinity:
         {{- toYaml . | nindent 8 }}

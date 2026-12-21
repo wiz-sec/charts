@@ -56,6 +56,10 @@ agent:
   # Annotations to add to the agent secret
   annotations: {}
 agentCredsSecretName: wiz-outpost-agent-creds
+# Log in with the pod's service account token (audience wiz-outpost-management) before the client secret
+clusterToken:
+  enabled: false
+  tenantId: ""
 azureWorkerCredentials:
 # tenantId: replaceme
 # aadClientId: replaceme
