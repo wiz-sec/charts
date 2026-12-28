@@ -662,6 +662,19 @@ service:
 # running in hostNetwork mode.
 hostNetwork: false
 
+# DNS configuration for all admission controller pods (the Deployments, the manager
+# CronJob and the uninstall Job). Accepts a standard Kubernetes Pod `dnsConfig` object
+# (https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-dns-config).
+# When empty, the pods' default DNS settings are used.
+#
+# Useful in clusters with long search-domain lists, where the default `ndots: 5`
+# sends every external lookup through each search domain. For example:
+# dnsConfig:
+#   options:
+#     - name: ndots
+#       value: "1"
+dnsConfig: {}
+
 # Port of the health server used by the readiness and liveness probes
 healthPort: 8000
 
