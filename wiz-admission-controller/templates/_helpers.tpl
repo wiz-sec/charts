@@ -665,7 +665,7 @@ false
 {{- end -}}
 
 {{- define "wiz-admission-controller.image" -}}
-{{ coalesce .Values.global.image.registry .Values.image.registry }}/{{ coalesce .Values.global.image.repository .Values.image.repository }}:{{ include "wiz-admission-controller.appVersion" . }}
+{{ coalesce .Values.global.image.registry .Values.image.registry }}/{{ coalesce .Values.global.image.repository .Values.image.repository }}:{{ include "wiz-admission-controller.appVersion" . }}{{ coalesce .Values.global.image.tagSuffix .Values.image.tagSuffix }}
 {{- end -}}
 
 {{/*
