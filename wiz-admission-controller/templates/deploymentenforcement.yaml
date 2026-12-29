@@ -152,6 +152,10 @@ spec:
           - name: WIZ_IMAGE_INTEGRITY_DISABLE_MUTATION
             value: "true"
           {{- end }}
+          {{- if .Values.imageIntegrityWebhook.imageVolumesEnabled }}
+          - name: WIZ_IMAGE_INTEGRITY_IMAGE_VOLUMES_ENABLED
+            value: "true"
+          {{- end }}
            # For running pod with read only file system we write all the cache files to /var/cache volume mount, used by image integrity hook
           - name: TUF_ROOT
             value: "/var/cache/.sigstore"

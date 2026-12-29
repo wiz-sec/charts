@@ -309,6 +309,13 @@ imageIntegrityWebhook:
   # (e.g., image@sha256:abc123...) rather than by tag alone.
   disableMutation: false
 
+  # When enabled, also checks the images that pods mount as volumes (spec.volumes[].image).
+  # Policies that block then also block pods with an untrusted image volume.
+  # A verified one is pinned to its digest in the pod, unless disableMutation is set.
+  # The controller must be able to read these images (see imageRegistryClient). One that it can't read
+  # is handled as an error (see webhook.errorEnforcementMethod).
+  imageVolumesEnabled: false
+
 # This webhooks sends the audit logs to Wiz, and should never block any requests.
 kubernetesAuditLogsWebhook:
   enabled: false
