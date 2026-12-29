@@ -309,6 +309,13 @@ imageIntegrityWebhook:
   # (e.g., image@sha256:abc123...) rather than by tag alone.
   disableMutation: false
 
+  # When enabled, also checks the images that pods mount as volumes (spec.volumes[].image).
+  # Policies that block then also block pods with an untrusted image volume.
+  # A verified one is pinned to its digest in the pod, unless disableMutation is set.
+  # The controller must be able to read these images (see imageRegistryClient). One that it can't read
+  # is handled as an error (see webhook.errorEnforcementMethod).
+  imageVolumesEnabled: false
+
 # This webhooks sends the audit logs to Wiz, and should never block any requests.
 kubernetesAuditLogsWebhook:
   enabled: false
@@ -661,6 +668,19 @@ service:
 # network, `service.targetPort` should be changed to an available port if
 # running in hostNetwork mode.
 hostNetwork: false
+
+# DNS configuration for all admission controller pods (the Deployments, the manager
+# CronJob and the uninstall Job). Accepts a standard Kubernetes Pod `dnsConfig` object
+# (https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-dns-config).
+# When empty, the pods' default DNS settings are used.
+#
+# Useful in clusters with long search-domain lists, where the default `ndots: 5`
+# sends every external lookup through each search domain. For example:
+# dnsConfig:
+#   options:
+#     - name: ndots
+#       value: "1"
+dnsConfig: {}
 
 # Port of the health server used by the readiness and liveness probes
 healthPort: 8000

@@ -66,6 +66,10 @@ spec:
       {{- if .Values.hostNetwork }}
       hostNetwork: true
       {{- end }}
+      {{- with .Values.dnsConfig }}
+      dnsConfig:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       volumes:
         {{- include "wiz-admission-controller.spec.common.volumes" . | trim | nindent 8 }}
         {{- with .Values.customVolumes }}

@@ -64,6 +64,10 @@ spec:
       {{- if .Values.hostNetwork }}
       hostNetwork: true
       {{- end }}
+      {{- with .Values.dnsConfig }}
+      dnsConfig:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       terminationGracePeriodSeconds: {{ .Values.global.podTerminationGracePeriodSeconds }}
       containers:
         - name: {{ .Chart.Name }}
@@ -146,6 +150,10 @@ spec:
             value: {{ .Values.imageIntegrityWebhook.patchImageDigestAnnotation | quote }}
           {{- if .Values.imageIntegrityWebhook.disableMutation }}
           - name: WIZ_IMAGE_INTEGRITY_DISABLE_MUTATION
+            value: "true"
+          {{- end }}
+          {{- if .Values.imageIntegrityWebhook.imageVolumesEnabled }}
+          - name: WIZ_IMAGE_INTEGRITY_IMAGE_VOLUMES_ENABLED
             value: "true"
           {{- end }}
            # For running pod with read only file system we write all the cache files to /var/cache volume mount, used by image integrity hook
