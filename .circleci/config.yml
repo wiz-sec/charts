@@ -84,6 +84,7 @@ workflows:
             ^wiz-common/.* wiz-common true
             ^wiz-outpost-common/.* wiz-outpost-common true
             ^wiz-opentelemetry-exporter/.* wiz-opentelemetry-exporter true
+            ^wiz-mesh-charts/.* wiz-mesh-charts true
           base-revision: << pipeline.git.branch >>
           filters:
             branches:
